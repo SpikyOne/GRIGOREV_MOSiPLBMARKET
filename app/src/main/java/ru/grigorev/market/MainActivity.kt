@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -24,8 +25,6 @@ import androidx.compose.ui.unit.dp
 import ru.grigorev.market.ui.theme.MOSiPLBMARKETTheme
 
 
-
-
 private const val LOG_TAG = "MARKET_GRIGOREV"
 
 
@@ -39,7 +38,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             MOSiPLBMARKETTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    ProductCounter(modifier = Modifier.padding(innerPadding))
+                    ProductCounter(
+                        modifier = Modifier
+                            .padding(innerPadding)
+                            .fillMaxSize()
+                            .wrapContentSize(Alignment.Center)
+                    )
+
                 }
             }
         }
@@ -63,28 +68,41 @@ fun ProductCounter(modifier: Modifier = Modifier) {
     // remember не даёт числу пересоздаться при каждой перерисовке экрана
     var count by remember { mutableStateOf(1) }
 
+    // Можем ли уменьшать значение дальше
+    val canDecrement = count > 0
+
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         // Пишем в журнал новое значение: по строке видно, что состояние действительно
         // изменилось, а не просто перерисовалась картинка
-        Button(onClick = { count = count - 1; Log.d(LOG_TAG, "минус, стало $count") }) { Text("-") }
+        Button(
+            onClick = {
+                if (canDecrement) {
+                    count--
+                    Log.d(LOG_TAG, "Счётчик уменьшен на единицу, стало $count")
+                }
+            },
+            enabled = canDecrement
+        ) {
+            Text("-")
+        }
+
         Text(text = count.toString(), modifier = Modifier.padding(horizontal = 16.dp))
-        Button(onClick = { count = count + 1; Log.d(LOG_TAG, "плюс, стало $count") }) { Text("+") }
+
+        Button(
+            onClick = {
+                count++
+                Log.d(LOG_TAG, "Счётчик увеличен на единицу, стало $count")
+            }
+        ) {
+            Text("+")
+        }
+
     }
 
 }
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
-    MOSiPLBMARKETTheme {
-        Greeting("Android")
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Привет-привет, $name",
-        modifier = modifier
-    )
+fun ProductCounterPreview() {
+    MOSiPLBMARKETTheme { ProductCounter() }
 }
