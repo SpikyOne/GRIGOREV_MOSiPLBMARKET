@@ -1,11 +1,14 @@
 package ru.grigorev.market
 
+
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -15,14 +18,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+
 import ru.grigorev.market.ui.theme.MOSiPLBMARKETTheme
+
 
 
 private const val LOG_TAG = "MARKET_GRIGOREV"
@@ -38,13 +43,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             MOSiPLBMARKETTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    ProductCounter(
+                    ProductCounters(
                         modifier = Modifier
                             .padding(innerPadding)
                             .fillMaxSize()
                             .wrapContentSize(Alignment.Center)
                     )
-
                 }
             }
         }
@@ -64,45 +68,81 @@ class MainActivity : ComponentActivity() {
 
 
 @Composable
-fun ProductCounter(modifier: Modifier = Modifier) {
-    // remember не даёт числу пересоздаться при каждой перерисовке экрана
-    var count by remember { mutableStateOf(1) }
+fun ProductCounters(modifier: Modifier = Modifier) {
 
-    // Можем ли уменьшать значение дальше
-    val canDecrement = count > 0
+    // remember сохраняет состояние между рекомпозициями
+    var firstCount by remember { mutableStateOf(1) }
+    var secondCount by remember { mutableStateOf(5) }
 
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
-        // Пишем в журнал новое значение: по строке видно, что состояние действительно
-        // изменилось, а не просто перерисовалась картинка
-        Button(
-            onClick = {
-                if (canDecrement) {
-                    count--
-                    Log.d(LOG_TAG, "Счётчик уменьшен на единицу, стало $count")
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(24.dp),
+        modifier = modifier
+    ) {
+        Counter(
+            title = "Первый счётчик",
+            count = firstCount,
+            onDecrement = {
+                if (firstCount > 0) {
+                    firstCount--
+                    Log.d(LOG_TAG, "Первый счётчик уменьшен на единицу, стало $firstCount")
                 }
             },
-            enabled = canDecrement
-        ) {
-            Text("-")
-        }
+            onIncrement = {
+                firstCount++
+                Log.d(LOG_TAG, "Первый счётчик увеличен на единицу, стало $firstCount")
+            })
 
-        Text(text = count.toString(), modifier = Modifier.padding(horizontal = 16.dp))
+        Counter(
+            title = "Второй счётчик",
+            count = secondCount,
+            onDecrement = {
+                if (secondCount > 0) {
+                    secondCount--
+                    Log.d(LOG_TAG, "Второй счётчик уменьшен на единицу, стало $secondCount")
+                }
+            },
+            onIncrement = {
+                secondCount++
+                Log.d(LOG_TAG, "Второй счётчик увеличен на единицу, стало $secondCount")
+            })
+    }
 
-        Button(
-            onClick = {
-                count++
-                Log.d(LOG_TAG, "Счётчик увеличен на единицу, стало $count")
-            }
-        ) {
-            Text("+")
+}
+
+@Composable
+fun Counter(
+    title: String,
+    count: Int,
+    onDecrement: () -> Unit,
+    onIncrement: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier
+    ) {
+
+        Text(text = title)
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+
+            Button(onClick = onDecrement, enabled = count > 0) { Text("-") }
+            Text(text = count.toString(), modifier = Modifier.padding(horizontal = 16.dp))
+            Button(onClick = onIncrement) { Text("+") }
+
         }
 
     }
 
 }
 
+
 @Preview(showBackground = true)
 @Composable
-fun ProductCounterPreview() {
-    MOSiPLBMARKETTheme { ProductCounter() }
+fun ProductCountersPreview() {
+    MOSiPLBMARKETTheme { ProductCounters() }
 }
