@@ -10,10 +10,14 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,11 +27,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-
+import ru.grigorev.market.ui.components.CounterActionButton
 import ru.grigorev.market.ui.theme.MOSiPLBMARKETTheme
-
 
 
 private const val LOG_TAG = "MARKET_GRIGOREV"
@@ -43,11 +46,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             MOSiPLBMARKETTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    ProductCounters(
+                    WaterIntakeScreen(
                         modifier = Modifier
                             .padding(innerPadding)
                             .fillMaxSize()
-                            .wrapContentSize(Alignment.Center)
                     )
                 }
             }
@@ -68,45 +70,131 @@ class MainActivity : ComponentActivity() {
 
 
 @Composable
-fun ProductCounters(modifier: Modifier = Modifier) {
+fun WaterIntakeScreen(modifier: Modifier = Modifier) {
 
     // remember сохраняет состояние между рекомпозициями
-    var firstCount by remember { mutableStateOf(1) }
-    var secondCount by remember { mutableStateOf(5) }
+    var morningCount by remember { mutableStateOf(1) }
+    var eveningCount by remember { mutableStateOf(5) }
 
+    val morningMin = 0
+    val morningMax = 4
+
+    val eveningMin = 0
+    val eveningMax = 6
+
+    // Общее значение для всех счётчиков
+    val totalCount = morningCount + eveningCount
+
+    val totalUnit = when (totalCount) {
+        1 -> "стакан"
+        in 2..4 -> "стакана"
+        else -> "стаканов"
+    }
 
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(24.dp),
         modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        Counter(
-            title = "Первый счётчик",
-            count = firstCount,
-            onDecrement = {
-                if (firstCount > 0) {
-                    firstCount--
-                    Log.d(LOG_TAG, "Первый счётчик уменьшен на единицу, стало $firstCount")
-                }
-            },
-            onIncrement = {
-                firstCount++
-                Log.d(LOG_TAG, "Первый счётчик увеличен на единицу, стало $firstCount")
-            })
 
-        Counter(
-            title = "Второй счётчик",
-            count = secondCount,
-            onDecrement = {
-                if (secondCount > 0) {
-                    secondCount--
-                    Log.d(LOG_TAG, "Второй счётчик уменьшен на единицу, стало $secondCount")
-                }
-            },
-            onIncrement = {
-                secondCount++
-                Log.d(LOG_TAG, "Второй счётчик увеличен на единицу, стало $secondCount")
-            })
+        Text(
+            text = "Стаканы воды",
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+
+            Counter(
+                title = "До обеда:",
+                count = morningCount,
+
+                onDecrement = {
+                    if (morningCount > morningMin) {
+                        morningCount--
+                        Log.d(LOG_TAG, "Первый счётчик уменьшен на единицу, стало $morningCount")
+                    }
+                },
+
+                minValue = morningMin,
+                maxValue = morningMax,
+
+                onIncrement = {
+                    if (morningCount < morningMax) {
+                        morningCount++
+                        Log.d(LOG_TAG, "Первый счётчик увеличен на единицу, стало $morningCount")
+                    }
+                },
+
+                modifier = Modifier.weight(1f)
+            )
+
+            Counter(
+                title = "После обеда:",
+                count = eveningCount,
+
+                onDecrement = {
+                    if (eveningCount > eveningMin) {
+                        eveningCount--
+                        Log.d(LOG_TAG, "Второй счётчик уменьшен на единицу, стало $eveningCount")
+                    }
+                },
+
+                minValue = eveningMin,
+                maxValue = eveningMax,
+
+                onIncrement = {
+                    if (eveningCount < eveningMax) {
+                        eveningCount++
+                        Log.d(LOG_TAG, "Второй счётчик увеличен на единицу, стало $eveningCount")
+                    }
+                },
+
+                modifier = Modifier.weight(1f)
+
+            )
+
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer
+            )
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+
+                Text(
+                    text = "ВСЕГО ЗА ДЕНЬ",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+
+                Text(
+                    text = "$totalCount $totalUnit",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+        }
+
     }
 
 }
@@ -115,34 +203,67 @@ fun ProductCounters(modifier: Modifier = Modifier) {
 fun Counter(
     title: String,
     count: Int,
+    minValue: Int,
+    maxValue: Int,
     onDecrement: () -> Unit,
     onIncrement: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier
+    Card(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 2.dp
+        )
     ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 12.dp),
 
-        Text(text = title)
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
 
-            Button(onClick = onDecrement, enabled = count > 0) { Text("-") }
-            Text(text = count.toString(), modifier = Modifier.padding(horizontal = 16.dp))
-            Button(onClick = onIncrement) { Text("+") }
+            Text(
+                text = count.toString(),
+                style = MaterialTheme.typography.displaySmall,
+                color = MaterialTheme.colorScheme.primary
+            )
 
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+
+                CounterActionButton(
+                    symbol = "−",
+                    enabled = count > minValue,
+                    onClick = onDecrement
+                )
+
+                CounterActionButton(
+                    symbol = "+",
+                    enabled = count < maxValue,
+                    onClick = onIncrement
+                )
+            }
+
+            Text(
+                text = "Предел: $minValue–$maxValue",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
-
     }
-
-}
-
-
-@Preview(showBackground = true)
-@Composable
-fun ProductCountersPreview() {
-    MOSiPLBMARKETTheme { ProductCounters() }
 }
