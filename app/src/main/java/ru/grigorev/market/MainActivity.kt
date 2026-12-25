@@ -30,7 +30,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import ru.grigorev.market.data.Validators
+import ru.grigorev.market.data.CartItem
+import ru.grigorev.market.data.CartMath
+import ru.grigorev.market.data.PriceFormatter
+import ru.grigorev.market.data.SortMode
+import ru.grigorev.market.data.applySort
+import ru.grigorev.market.data.catalog
+import ru.grigorev.market.data.categories
 import ru.grigorev.market.ui.components.CounterActionButton
 import ru.grigorev.market.ui.screens.auth.SignInScreen
 import ru.grigorev.market.ui.theme.MOSiPLBMARKETTheme
@@ -43,6 +49,53 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
 
         super.onCreate(savedInstanceState)
+
+        // Первая проверка: список из пакета data виден из экрана
+        Log.d(LOG_TAG, "товаров в каталоге: ${catalog.size}")
+
+        // filter оставляет часть списка, map превращает каждый товар в его название
+        val hits = catalog.filter { it.isPopular }
+        Log.d(LOG_TAG, "хиты продаж: ${hits.map { it.name }}")
+
+        // Граница доступной цены: ниже неё товар попадает в подборку
+        val affordable = catalog.filter { it.price < 9000.0 }
+        Log.d(LOG_TAG, "доступных: ${affordable.size} из ${catalog.size}")
+
+        Log.d(LOG_TAG, "от дешёвых: ${applySort(catalog, SortMode.PriceAsc).map { it.name }}")
+
+        // sumOf проходит список и складывает по одному числу с каждого товара
+        Log.d(LOG_TAG, "каталог стоит: ${catalog.sumOf { it.price }}")
+
+        // groupBy возвращает не список, а словарь: ключ — слаг категории, значение — список товаров
+        val byCategory = catalog.groupBy { it.categorySlug }
+        Log.d(LOG_TAG, "по категориям: ${byCategory.mapValues { it.value.size }}")
+
+        // Для каждой пары «ключ — товары» берём название из словаря, а если его там нет — "Разное"
+        byCategory.forEach { (slug, items) ->
+            // Слаг ведёт к категории, категория — к ключу, ключ — к тексту из словаря
+            val category = categories.firstOrNull { it.slug == slug }
+            val title = if (category != null) getString(category.titleRes) else getString(R.string.category_other)
+            Log.d(LOG_TAG, "$title: ${items.size}")
+        }
+
+        // Две позиции: первого товара две пары, второго одна — количество по умолчанию
+        val cart = listOf(
+            CartItem(id = "c1", productId = catalog[0].id, quantity = 2, price = catalog[0].price),
+            CartItem(id = "c2", productId = catalog[1].id, price = catalog[1].price),
+        )
+        Log.d(LOG_TAG, "позиций в корзине: ${cart.size}")
+
+        val sum = CartMath.subtotal(cart)
+        Log.d(LOG_TAG, "штук: ${CartMath.itemsCount(cart)}, сумма: $sum")
+
+        // Цена доставки вашего магазина: в ЛР-О-05 она встанет в панель итогов корзины
+        val delivery = 400.0
+        Log.d(LOG_TAG, "итог: ${CartMath.total(sum, delivery)}")
+
+        Log.d(LOG_TAG, "к оплате: ${PriceFormatter.format(CartMath.total(sum, delivery))}")
+        Log.d(LOG_TAG, "цена с копейками: ${PriceFormatter.format(4726.6)}")
+
+
         enableEdgeToEdge()
         logDeviceInfo()
 

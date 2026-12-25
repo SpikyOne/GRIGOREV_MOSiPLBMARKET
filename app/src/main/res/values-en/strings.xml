@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Ключи те же, что в основном наборе: меняется словарь, а не экран -->
+    <string name="sign_in_title">Hi!</string>
+    <string name="sign_in_subtitle">Fill in your details</string>
+    <string name="email_label">Email</string>
+    <string name="password_label">Password</string>
+    <string name="sign_in">Sign in</string>
+
+</resources>

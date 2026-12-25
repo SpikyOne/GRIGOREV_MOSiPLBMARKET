@@ -1,3 +1,41 @@
 <resources>
+
     <string name="app_name">MOSiPLBMARKET</string>
+
+    <!-- Значения русские: интерфейс приложения русский, перевод ляжет отдельным файлом -->
+    <string name="sign_in_title">Привет!</string>
+    <string name="sign_in_subtitle">Заполните свои данные</string>
+    <string name="email_label">Email</string>
+    <string name="password_label">Пароль</string>
+    <string name="sign_in">Войти</string>
+    <string name="sign_in_forgot">Восстановить</string>
+    <string name="sign_in_create_account">Вы впервые? Создать пользователя</string>
+    <!-- Описание стрелки «назад»: эту надпись читает вслух программа экранного доступа, глазами её не видно — но в кавычках в коде ей тоже не место -->
+    <string name="action_back">Назад</string>
+
+    <string name="error_email_invalid">Проверьте адрес. В нём не хватает деталей</string>
+    <string name="error_password_short">Пароль пока слишком короткий. Добавьте ещё символов</string>
+
+    <!-- Подсказки полей ввода и форматов -->
+    <string name="email_hint">Введите адрес вида name@example.com</string>
+    <string name="password_hint">Минимум 6 символов</string>
+
+
+    <!-- Названия категорий: на шестом шаге они лежали словарём в коде, здесь их место -->
+    <string name="category_outdoor">Прогулочные</string>
+    <string name="category_tennis">Теннисные</string>
+    <string name="category_running">Беговые</string>
+    <string name="category_basketball">Баскетбольные</string>
+    <!-- Запасное название: понадобится тем, кто на шестом шаге выбрал вариант Б -->
+    <string name="category_other">Разное</string>
+    <!-- Кикер карточки товара: в макете он набран латиницей, интерфейс русский -->
+    <string name="badge_bestseller">ХИТ ПРОДАЖ</string>
+
+    <!-- Экран корзины и подписи действий: в ЛР-О-05 они встанут на экран, а не строками в кавычках -->
+    <string name="cart_title">Корзина</string>
+    <string name="cart_items_count">Товаров: %1$d</string>
+    <string name="cart_checkout">Оформить Заказ</string>
+    <string name="action_add_to_cart">В корзину</string>
+    <string name="action_see_all">Все</string>
+
 </resources>
